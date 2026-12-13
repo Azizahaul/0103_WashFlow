@@ -13,11 +13,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.washflow.data.local.UserSession
 
 private data class PelangganTabItem(
@@ -31,6 +34,15 @@ private object PelangganRoutes {
     const val ALAMAT = "pelanggan_alamat"
     const val PESANAN = "pelanggan_pesanan"
     const val PROFIL = "pelanggan_profil"
+    const val BUAT_PESANAN = "pelanggan_buat_pesanan?packageId={packageId}"
+
+    fun buatPesanan(packageId: Int? = null): String {
+        return if (packageId != null) {
+            "pelanggan_buat_pesanan?packageId=$packageId"
+        } else {
+            "pelanggan_buat_pesanan?packageId=-1"
+        }
+    }
 }
 
 @Composable
@@ -39,8 +51,7 @@ fun PelangganMainScreen(
     onLogout: () -> Unit
 ) {
     val navController = rememberNavController()
-    val snackbarHostState = remember { SnackbarHostState() }
-    var selectedPackageHint by remember { mutableStateOf<String?>(null) }
+    val pesananViewModel: PesananViewModel = viewModel()
 
     val tabs = listOf(
         PelangganTabItem(PelangganRoutes.BERANDA, "Beranda", Icons.Default.Home),
@@ -51,33 +62,28 @@ fun PelangganMainScreen(
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-
-    LaunchedEffect(selectedPackageHint) {
-        selectedPackageHint?.let { msg ->
-            snackbarHostState.showSnackbar(msg)
-            selectedPackageHint = null
-        }
-    }
+    val showBottomBar = tabs.any { it.route == currentRoute }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
-            NavigationBar {
-                tabs.forEach { tab ->
-                    NavigationBarItem(
-                        selected = currentRoute == tab.route,
-                        onClick = {
-                            navController.navigate(tab.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
+            if (showBottomBar) {
+                NavigationBar {
+                    tabs.forEach { tab ->
+                        NavigationBarItem(
+                            selected = currentRoute == tab.route,
+                            onClick = {
+                                navController.navigate(tab.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
                                 }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(tab.icon, contentDescription = tab.label) },
-                        label = { Text(tab.label) }
-                    )
+                            },
+                            icon = { Icon(tab.icon, contentDescription = tab.label) },
+                            label = { Text(tab.label) }
+                        )
+                    }
                 }
             }
         }
@@ -91,8 +97,7 @@ fun PelangganMainScreen(
                 KatalogScreen(
                     namaPelanggan = session.nama,
                     onSelectPackageToOrder = { paket ->
-                        // Di Tahap 3C akan diarahkan langsung ke halaman Buat Pesanan
-                        selectedPackageHint = "Paket \"${paket.namaPaket}\" dipilih. Form Buat Pesanan aktif di Tahap 3C."
+                        navController.navigate(PelangganRoutes.buatPesanan(paket.idPaket))
                     }
                 )
             }
@@ -102,9 +107,44 @@ fun PelangganMainScreen(
             }
 
             composable(PelangganRoutes.PESANAN) {
-                PelangganTabPlaceholder(
-                    title = "Riwayat & Pesanan",
-                    subtitle = "Form Buat Pesanan, Upload Bukti Bayar, Lacak Status & Struk Online akan dipasang di Tahap 3C."
+                PesananScreen(
+                    viewModel = pesananViewModel,
+                    onCreateNewOrder = {
+                        navController.navigate(PelangganRoutes.buatPesanan())
+                    }
+                )
+            }
+
+            composable(
+                route = PelangganRoutes.BUAT_PESANAN,
+                arguments = listOf(
+                    navArgument("packageId") {
+                        type = NavType.IntType
+                        defaultValue = -1
+                    }
+                )
+            ) { backStackEntry ->
+                val rawId = backStackEntry.arguments?.getInt("packageId") ?: -1
+                BuatPesananScreen(
+                    preselectedPackageId = rawId.takeIf { it > 0 },
+                    viewModel = pesananViewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                    onGoToAlamat = {
+                        navController.navigate(PelangganRoutes.ALAMAT) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                        }
+                    },
+                    onOrderCreated = {
+                        navController.navigate(PelangganRoutes.PESANAN) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                        }
+                    }
                 )
             }
 
@@ -115,33 +155,6 @@ fun PelangganMainScreen(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun PelangganTabPlaceholder(
-    title: String,
-    subtitle: String
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 
