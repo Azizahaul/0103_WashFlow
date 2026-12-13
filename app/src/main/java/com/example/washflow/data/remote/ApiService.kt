@@ -36,7 +36,9 @@ interface ApiService {
 
     // ==================== ADDRESSES ====================
     @GET("addresses")
-    suspend fun getAddresses(): Response<ApiResponse<List<AddressDto>>>
+    suspend fun getAddresses(
+        @Query("search") search: String? = null
+    ): Response<ApiResponse<List<AddressDto>>>
 
     @POST("addresses")
     suspend fun createAddress(@Body request: AddressRequest): Response<ApiResponse<AddressDto>>
@@ -105,11 +107,14 @@ interface ApiService {
     ): Response<ApiResponse<OrderDto>>
 
     @DELETE("orders/{id}")
-    suspend fun deleteCancelledOrder(@Path("id") id: Int): Response<ApiResponse<Any>>
+    suspend fun deleteOrder(@Path("id") id: Int): Response<ApiResponse<Any>>
 
     // ==================== REVIEWS ====================
     @GET("reviews")
-    suspend fun getReviews(): Response<ApiResponse<List<ReviewDto>>>
+    suspend fun getReviews(
+        @Query("search") search: String? = null,
+        @Query("rating") rating: Int? = null
+    ): Response<ApiResponse<List<ReviewDto>>>
 
     @POST("reviews")
     suspend fun createReview(@Body request: ReviewRequest): Response<ApiResponse<ReviewDto>>
