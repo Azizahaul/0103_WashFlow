@@ -25,10 +25,9 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = AuthRepository(
         apiService = RetrofitClient.getApiService(application),
-        tokenManager = TokenManager(application)
+        tokenManager = TokenManager.getInstance(application)
     )
 
-    // null menandakan DataStore masih membaca sesi awal
     val session: StateFlow<UserSession?> = repository.sessionFlow
         .stateIn(
             scope = viewModelScope,
@@ -69,8 +68,8 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update { it.copy(errorMessage = "Semua kolom wajib diisi") }
                 return
             }
-            password.length < 6 -> {
-                _uiState.update { it.copy(errorMessage = "Password minimal 6 karakter") }
+            password.length < 8 -> {
+                _uiState.update { it.copy(errorMessage = "Password minimal 8 karakter") }
                 return
             }
             password != confirmPassword -> {
