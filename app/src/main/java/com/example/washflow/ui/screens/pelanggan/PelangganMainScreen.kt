@@ -1,18 +1,16 @@
 package com.example.washflow.ui.screens.pelanggan
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -34,6 +32,7 @@ private object PelangganRoutes {
     const val ALAMAT = "pelanggan_alamat"
     const val PESANAN = "pelanggan_pesanan"
     const val PROFIL = "pelanggan_profil"
+    const val ULASAN = "pelanggan_ulasan"
     const val BUAT_PESANAN = "pelanggan_buat_pesanan?packageId={packageId}"
 
     fun buatPesanan(packageId: Int? = null): String {
@@ -56,7 +55,7 @@ fun PelangganMainScreen(
     val tabs = listOf(
         PelangganTabItem(PelangganRoutes.BERANDA, "Beranda", Icons.Default.Home),
         PelangganTabItem(PelangganRoutes.ALAMAT, "Alamat", Icons.Default.LocationOn),
-        PelangganTabItem(PelangganRoutes.PESANAN, "Pesanan", Icons.Default.ReceiptLong),
+        PelangganTabItem(PelangganRoutes.PESANAN, "Pesanan", Icons.AutoMirrored.Filled.ReceiptLong),
         PelangganTabItem(PelangganRoutes.PROFIL, "Profil", Icons.Default.Person)
     )
 
@@ -149,64 +148,21 @@ fun PelangganMainScreen(
             }
 
             composable(PelangganRoutes.PROFIL) {
-                PelangganProfilePlaceholder(
+                ProfilPelangganScreen(
                     session = session,
+                    onOpenReviews = {
+                        navController.navigate(PelangganRoutes.ULASAN)
+                    },
                     onLogout = onLogout
                 )
             }
-        }
-    }
-}
 
-@Composable
-private fun PelangganProfilePlaceholder(
-    session: UserSession,
-    onLogout: () -> Unit
-) {
-    var showLogoutDialog by remember { mutableStateOf(false) }
-
-    if (showLogoutDialog) {
-        AlertDialog(
-            onDismissRequest = { showLogoutDialog = false },
-            title = { Text("Konfirmasi Logout") },
-            text = { Text("Apakah Anda yakin ingin keluar dari akun WashFlow?") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showLogoutDialog = false
-                        onLogout()
-                    }
-                ) {
-                    Text("Ya, Keluar")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showLogoutDialog = false }) {
-                    Text("Batal")
-                }
+            composable(PelangganRoutes.ULASAN) {
+                UlasanScreen(
+                    currentUserId = 0,
+                    onNavigateBack = { navController.popBackStack() }
+                )
             }
-        )
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Profil Pelanggan",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        Text("Nama: ${session.nama}", style = MaterialTheme.typography.bodyLarge)
-        Text("Email: ${session.email}", style = MaterialTheme.typography.bodyMedium)
-        Spacer(modifier = Modifier.height(20.dp))
-        OutlinedButton(onClick = { showLogoutDialog = true }) {
-            Text("Keluar (Logout)")
         }
     }
 }
