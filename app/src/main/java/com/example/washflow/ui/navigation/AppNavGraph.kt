@@ -138,6 +138,31 @@ private fun RolePlaceholderScreen(
     session: UserSession,
     onLogout: () -> Unit
 ) {
+    var showLogoutDialog by remember { mutableStateOf(false) }
+
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = { Text("Konfirmasi Logout") },
+            text = { Text("Apakah Anda yakin ingin keluar dari akun WashFlow?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showLogoutDialog = false
+                        onLogout()
+                    }
+                ) {
+                    Text("Ya, Keluar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLogoutDialog = false }) {
+                    Text("Batal")
+                }
+            }
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -156,7 +181,7 @@ private fun RolePlaceholderScreen(
         Text("Email: ${session.email}", style = MaterialTheme.typography.bodyMedium)
         Text("Peran: ${session.peran}", style = MaterialTheme.typography.bodyMedium)
         Spacer(modifier = Modifier.height(24.dp))
-        OutlinedButton(onClick = onLogout) {
+        OutlinedButton(onClick = { showLogoutDialog = true }) {
             Text("Keluar (Logout)")
         }
     }
