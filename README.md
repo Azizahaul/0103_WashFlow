@@ -124,16 +124,16 @@ Pada Week 13, pengerjaan berfokus pada penyiapan lapisan utilitas, *repository*,
 | 2 | `<hash_3a_2>` | feat(utils): add 50MB validator and automatic JPG/PNG converter per FR-ORD-01 |
 | 3 | `<hash_3a_3>` | feat(repo): add centralized API error parser helper |
 | 4 | `<hash_3a_4>` | feat(repo): add PackageRepository for laundry service catalog CRUDS |
-| 5 | `<hash_3a_5>` | feat(repo): add AddressRepository for customer address book CRUDS |
-| 6 | `<hash_3a_6>` | feat(repo): add OrderRepository for orders, multipart proof upload, and online receipt |
-| 7 | `<hash_3a_7>` | feat(repo): add ReviewRepository for service ratings and reviews CRUDS |
-| 8 | `<hash_3a_8>` | feat(repo): add ProfileRepository with personal profile and Admin read-only customer access |
-| 9 | `c1fcbf0` | feat(pelanggan): add KatalogViewModel for active package listing and search |
-| 10 | `15e2ba0` | feat(pelanggan): add KatalogScreen with Material 3 cards and search per FR-PKG-02/05 |
-| 11 | `0a6a238` | feat(pelanggan): add AlamatViewModel for customer address book CRUDS |
-| 12 | `ce31587` | feat(pelanggan): add AlamatScreen with full CRUDS and delete confirmation per FR-ADR-01..05 |
-| 13 | `289d490` | feat(pelanggan): add PelangganMainScreen with Navigation Compose bottom bar |
-| 14 | `b9ae6f1` | feat(nav): wire PelangganMainScreen into PELANGGAN_HOME route |
+| 5 | [`c027123`](https://github.com/Azizahaul/0103_WashFlow/commit/c027123) | feat(repo): add AddressRepository for customer address book CRUDS |
+| 6 | [`469e4dc`](https://github.com/Azizahaul/0103_WashFlow/commit/469e4dc) | feat(repo): add OrderRepository for orders, multipart proof upload, and online receipt |
+| 7 | [`5a873da`](https://github.com/Azizahaul/0103_WashFlow/commit/5a873da) | feat(repo): add ReviewRepository for service ratings and reviews CRUDS |
+| 8 | [`478a494`](https://github.com/Azizahaul/0103_WashFlow/commit/478a494) | feat(repo): add ProfileRepository with personal profile and Admin read-only customer access |
+| 9 | [`c1fcbf0`](https://github.com/Azizahaul/0103_WashFlow/commit/c1fcbf0) | feat(pelanggan): add KatalogViewModel for active package listing and search |
+| 10 | [`15e2ba0`](https://github.com/Azizahaul/0103_WashFlow/commit/15e2ba0) | feat(pelanggan): add KatalogScreen with Material 3 cards and search per FR-PKG-02/05 |
+| 11 | [`0a6a238`](https://github.com/Azizahaul/0103_WashFlow/commit/0a6a238) | feat(pelanggan): add AlamatViewModel for customer address book CRUDS |
+| 12 | [`ce31587`](https://github.com/Azizahaul/0103_WashFlow/commit/ce31587) | feat(pelanggan): add AlamatScreen with full CRUDS and delete confirmation per FR-ADR-01..05 |
+| 13 | [`289d490`](https://github.com/Azizahaul/0103_WashFlow/commit/289d490) | feat(pelanggan): add PelangganMainScreen with Navigation Compose bottom bar |
+| 14 | [`b9ae6f1`](https://github.com/Azizahaul/0103_WashFlow/commit/b9ae6f1) | feat(nav): wire PelangganMainScreen into PELANGGAN_HOME route |
 
 ---
 
@@ -150,11 +150,11 @@ Pada periode **Week 14 / Week 6** (14–20 Desember 2026), pengerjaan berfokus p
 
 | No | Hash Commit | Pesan Commit |
 | :--- | :--- | :--- |
-| 1 | `7cea7bb` | feat(pelanggan): add PesananViewModel for order CRUDS, multipart upload, and online receipt |
-| 2 | `0a0ded2` | feat(pelanggan): add BuatPesananScreen with auto-calculation and 50MB payment proof upload per FR-ORD-01 |
-| 3 | `997595a` | feat(pelanggan): wire PesananScreen and BuatPesananScreen into customer navigation |
-| 4 | `5599695` | feat(pelanggan): add UlasanViewModel for review CRUDS and completed order eligibility |
-| 5 | `c8ddc0e` | feat(pelanggan): add UlasanScreen with average rating, star filter, and own-review CRUDS |
-| 6 | `589425e` | feat(pelanggan): add ProfilPelangganScreen for profile editing, review navigation, and logout |
-| 7 | `3d176ab` | feat(pelanggan): wire ProfilPelangganScreen and UlasanScreen into customer navigation |
-| 8 | `<hash_readme>` | docs(readme): update README with week 14 (14-20 Dec) and week 6 progress |
+| 1 | [`7cea7bb`](https://github.com/Azizahaul/0103_WashFlow/commit/7cea7bb) | feat(pelanggan): add PesananViewModel for order CRUDS, multipart upload, and online receipt |
+| 2 | [`0a0ded2`](https://github.com/Azizahaul/0103_WashFlow/commit/0a0ded2) | feat(pelanggan): add BuatPesananScreen with auto-calculation and 50MB payment proof upload per FR-ORD-01 |
+| 3 | [`997595a`](https://github.com/Azizahaul/0103_WashFlow/commit/997595a) | feat(pelanggan): wire PesananScreen and BuatPesananScreen into customer navigation |
+| 4 | [`5599695`](https://github.com/Azizahaul/0103_WashFlow/commit/5599695) | feat(pelanggan): add UlasanViewModel for review CRUDS and completed order eligibility |
+| 5 | [`c8ddc0e`](https://github.com/Azizahaul/0103_WashFlow/commit/c8ddc0e) | feat(pelanggan): add UlasanScreen with average rating, star filter, and own-review CRUDS |
+| 6 | [`589425e`](https://github.com/Azizahaul/0103_WashFlow/commit/589425e) | feat(pelanggan): add ProfilPelangganScreen for profile editing, review navigation, and logout |
+| 7 | [`3d176ab`](https://github.com/Azizahaul/0103_WashFlow/commit/3d176ab) | feat(pelanggan): wire ProfilPelangganScreen and UlasanScreen into customer navigation |
+| 8 | [`5316c91`](https://github.com/Azizahaul/0103_WashFlow/commit/5316c91) | docs(readme): add weekly progress through week 6 |
