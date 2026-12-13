@@ -100,6 +100,11 @@ interface ApiService {
     @GET("orders/{id}/receipt")
     suspend fun getOrderReceipt(@Path("id") id: Int): Response<ApiResponse<ReceiptDto>>
 
+    @PATCH("orders/{id}")
+    suspend fun updateOrderNote(
+        @Path("id") id: Int,
+        @Body request: UpdateOrderNoteRequest
+    ): Response<ApiResponse<OrderDto>>
     @PATCH("orders/{id}/status")
     suspend fun updateOrderStatus(
         @Path("id") id: Int,
