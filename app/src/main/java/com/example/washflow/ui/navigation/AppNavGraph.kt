@@ -16,6 +16,7 @@ import com.example.washflow.data.local.UserSession
 import com.example.washflow.ui.screens.AuthViewModel
 import com.example.washflow.ui.screens.LoginScreen
 import com.example.washflow.ui.screens.RegisterScreen
+import com.example.washflow.ui.screens.pelanggan.PelangganMainScreen
 
 object Routes {
     const val LOGIN = "login"
@@ -123,8 +124,7 @@ fun AppNavGraph(
         }
 
         composable(Routes.CUSTOMER_HOME) {
-            RolePlaceholderScreen(
-                title = "Beranda Pelanggan",
+            PelangganMainScreen(
                 session = currentSession,
                 onLogout = { authViewModel.logout() }
             )
