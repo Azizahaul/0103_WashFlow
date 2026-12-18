@@ -158,3 +158,28 @@ Pada periode **Week 14 / Week 6** (14–20 Desember 2026), pengerjaan berfokus p
 | 6 | [`589425e`](https://github.com/Azizahaul/0103_WashFlow/commit/589425e) | feat(pelanggan): add ProfilPelangganScreen for profile editing, review navigation, and logout |
 | 7 | [`3d176ab`](https://github.com/Azizahaul/0103_WashFlow/commit/3d176ab) | feat(pelanggan): wire ProfilPelangganScreen and UlasanScreen into customer navigation |
 | 8 | [`5316c91`](https://github.com/Azizahaul/0103_WashFlow/commit/5316c91) | docs(readme): add weekly progress through week 6 |
+
+## Week 15 / Week 7 (21–27 Desember 2026)
+
+### Ringkasan Eksekutif Week 15 / Week 7
+Pada periode **Week 15 / Week 7**, pengerjaan berfokus pada penyelesaian penuh **Tahap 4 — Modul Admin** sesuai spesifikasi SRS serta integrasi navigasi utama Admin:
+
+1. **Kelola Paket Layanan (CRUDS):** Implementasi `AdminPaketViewModel` dan `AdminPaketScreen` (tambah, ubah, hapus dengan konfirmasi, pencarian, serta filter paket nonaktif).
+2. **Manajemen Pesanan & Struk Online:** Implementasi `AdminPesananViewModel` dan `AdminPesananScreen` (daftar seluruh pesanan, filter 7 status pengerjaan, ubah status, pratinjau Struk Online & bukti transfer, serta hapus arsip pesanan berstatus `Dibatalkan`).
+3. **Moderasi Ulasan & Data Pelanggan (*Strict Read-Only*):** Implementasi `AdminUlasanViewModel` & `AdminUlasanScreen` (rata-rata rating, filter bintang 1–5, hapus ulasan tidak pantas) serta `AdminPelangganViewModel` & `AdminPelangganScreen` (daftar dan detail pelanggan mode baca saja).
+4. **Navigasi Utama Modul Admin:** Implementasi `AdminMainScreen` (*Bottom Navigation Bar* & dialog konfirmasi logout) dan menghubungkannya ke rute `ADMIN_HOME` pada `AppNavGraph`.
+
+### Daftar Riwayat Commit (Code) — Week 15 / Week 7
+
+| No | Hash Commit | Pesan Commit |
+| :--- | :--- | :--- |
+| 1 | [`4263eac`](https://github.com/Azizahaul/0103_WashFlow/commit/4263eac) | feat(admin): add AdminPaketViewModel for laundry package CRUDS |
+| 2 | [`02aadfd`](https://github.com/Azizahaul/0103_WashFlow/commit/02aadfd) | feat(admin): add AdminPaketScreen with Material 3 CRUDS and delete confirmation |
+| 3 | [`ea736de`](https://github.com/Azizahaul/0103_WashFlow/commit/ea736de) | feat(admin): add AdminPesananViewModel for 7-status order management and online receipt |
+| 4 | [`e852084`](https://github.com/Azizahaul/0103_WashFlow/commit/e852084) | feat(admin): add AdminPesananScreen with 7-status filter, status update, receipt, and archive delete |
+| 5 | [`9346798`](https://github.com/Azizahaul/0103_WashFlow/commit/9346798) | feat(admin): add AdminUlasanViewModel for review moderation |
+| 6 | [`ec4629d`](https://github.com/Azizahaul/0103_WashFlow/commit/ec4629d) | feat(admin): add AdminUlasanScreen with star filter and delete moderation |
+| 7 | [`5993a5a`](https://github.com/Azizahaul/0103_WashFlow/commit/5993a5a) | feat(admin): add AdminPelangganViewModel for strict read-only customer list |
+| 8 | [`81c5bbc`](https://github.com/Azizahaul/0103_WashFlow/commit/81c5bbc) | feat(admin): add AdminPelangganScreen with strict read-only customer view |
+| 9 | [`6459039`](https://github.com/Azizahaul/0103_WashFlow/commit/6459039) | feat(admin): add AdminMainScreen with bottom navigation and logout confirmation |
+| 10 | [`4cd2531`](https://github.com/Azizahaul/0103_WashFlow/commit/4cd2531) | feat(navigation): connect AdminMainScreen to ADMIN_HOME route |
