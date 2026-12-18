@@ -17,7 +17,7 @@ import com.example.washflow.ui.screens.AuthViewModel
 import com.example.washflow.ui.screens.LoginScreen
 import com.example.washflow.ui.screens.RegisterScreen
 import com.example.washflow.ui.screens.pelanggan.PelangganMainScreen
-
+import com.example.washflow.ui.screens.admin.AdminMainScreen
 object Routes {
     const val LOGIN = "login"
     const val REGISTER = "register"
@@ -116,8 +116,7 @@ fun AppNavGraph(
         }
 
         composable(Routes.ADMIN_HOME) {
-            RolePlaceholderScreen(
-                title = "Dashboard Admin",
+            AdminMainScreen(
                 session = currentSession,
                 onLogout = { authViewModel.logout() }
             )
