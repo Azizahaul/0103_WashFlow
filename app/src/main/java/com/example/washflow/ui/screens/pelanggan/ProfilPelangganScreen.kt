@@ -1,8 +1,15 @@
 package com.example.washflow.ui.screens.pelanggan
 
 import android.app.Application
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Edit
@@ -14,11 +21,18 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.washflow.R
 import com.example.washflow.data.local.TokenManager
 import com.example.washflow.data.local.UserSession
 import com.example.washflow.data.model.UserDto
@@ -29,6 +43,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+private val ProfilHeaderCyan = Color(0xFF3FA3B4)
+private val ProfilHeaderOverlayTop = Color(0xFF1F6E7D)
+private val ProfilDeepTealText = Color(0xFF1A3C44)
+private val ProfilScreenBg = Color(0xFFF6FAFB)
 
 data class ProfilPelangganUiState(
     val profile: UserDto? = null,
@@ -68,14 +87,27 @@ class ProfilPelangganViewModel(application: Application) : AndroidViewModel(appl
     }
 
     fun updateProfile(nama: String, noHp: String, onSuccess: () -> Unit) {
-        if (nama.isBlank() || noHp.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Nama dan nomor HP wajib diisi.") }
-            return
+        val namaTrim = nama.trim()
+        val noHpTrim = noHp.trim()
+
+        when {
+            namaTrim.isBlank() || noHpTrim.isBlank() -> {
+                _uiState.update { it.copy(errorMessage = "Nama dan nomor HP wajib diisi.") }
+                return
+            }
+            namaTrim.length < 3 || !namaTrim.matches(Regex("^[a-zA-Z\\s]+$")) -> {
+                _uiState.update { it.copy(errorMessage = "Nama hanya boleh berisi huruf (minimal 3 karakter).") }
+                return
+            }
+            noHpTrim.length !in 10..15 || !noHpTrim.matches(Regex("^[0-9]+$")) -> {
+                _uiState.update { it.copy(errorMessage = "No. HP harus berupa angka 10–15 digit.") }
+                return
+            }
         }
 
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, errorMessage = null, successMessage = null) }
-            repository.updateMyProfile(nama = nama, noHp = noHp)
+            repository.updateMyProfile(nama = namaTrim, noHp = noHpTrim)
                 .onSuccess { updated ->
                     _uiState.update {
                         it.copy(
@@ -138,7 +170,7 @@ fun ProfilPelangganScreen(
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            title = { Text("Konfirmasi Logout") },
+            title = { Text("Konfirmasi Logout", fontWeight = FontWeight.SemiBold) },
             text = { Text("Apakah Anda yakin ingin keluar dari akun WashFlow?") },
             confirmButton = {
                 TextButton(
@@ -147,7 +179,7 @@ fun ProfilPelangganScreen(
                         onLogout()
                     }
                 ) {
-                    Text("Ya, Keluar")
+                    Text("Ya, Keluar", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
@@ -161,103 +193,277 @@ fun ProfilPelangganScreen(
     val displayName = uiState.profile?.nama ?: session.nama
     val displayEmail = uiState.profile?.email ?: session.email
     val displayPhone = uiState.profile?.noHp ?: "-"
+    val initial = displayName.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "P"
 
     Scaffold(
+        containerColor = ProfilScreenBg,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text("Profil Saya", fontWeight = FontWeight.Bold) }
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
+                    .background(ProfilHeaderCyan)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.bg_laundry_pelanggan),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    alignment = Alignment.BottomCenter,
+                    modifier = Modifier.matchParentSize()
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    ProfilHeaderOverlayTop.copy(alpha = 0.78f),
+                                    ProfilHeaderCyan.copy(alpha = 0.55f),
+                                    ProfilHeaderOverlayTop.copy(alpha = 0.65f)
+                                )
+                            )
+                        )
+                )
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 20.dp)
+                ) {
+                    Text(
+                        text = "Profil Saya",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.22f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = initial,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = displayName,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White
+                            )
+                            Text(
+                                text = "Akun Pelanggan WashFlow",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.White.copy(alpha = 0.88f)
+                            )
+                        }
+                    }
+                }
+            }
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            ElevatedCard(
+            if (uiState.isLoading && uiState.profile == null) {
+                LinearProgressIndicator(
+                    color = ProfilHeaderCyan,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(18.dp),
+                color = Color.White,
+                border = BorderStroke(1.dp, Color(0xFFDCE9EC)),
+                shadowElevation = 3.dp
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFD9F3F7)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Default.Person,
+                                contentDescription = null,
+                                tint = ProfilHeaderOverlayTop,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Column {
-                            Text("Nama Lengkap", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(displayName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "Nama Lengkap",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.Gray
+                            )
+                            Text(
+                                displayName,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = ProfilDeepTealText
+                            )
                         }
                     }
 
-                    HorizontalDivider()
+                    HorizontalDivider(color = Color(0xFFEAF2F4))
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Email, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFD9F3F7)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Default.Email,
+                                contentDescription = null,
+                                tint = ProfilHeaderOverlayTop,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Column {
-                            Text("Email", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(displayEmail, style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                "Email",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.Gray
+                            )
+                            Text(
+                                displayEmail,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = ProfilDeepTealText
+                            )
                         }
                     }
 
-                    HorizontalDivider()
+                    HorizontalDivider(color = Color(0xFFEAF2F4))
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Phone, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFD9F3F7)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Default.Phone,
+                                contentDescription = null,
+                                tint = ProfilHeaderOverlayTop,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Column {
-                            Text("No. HP / WhatsApp", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(displayPhone, style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                "No. HP / WhatsApp",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.Gray
+                            )
+                            Text(
+                                displayPhone,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = ProfilDeepTealText
+                            )
                         }
                     }
                 }
             }
 
-            OutlinedButton(
+            Surface(
                 onClick = { showEditDialog = true },
+                shape = RoundedCornerShape(16.dp),
+                color = Color.White,
+                border = BorderStroke(1.dp, Color(0xFFDCE9EC)),
+                shadowElevation = 2.dp,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(12.dp)
+                    .height(52.dp)
             ) {
-                Icon(Icons.Default.Edit, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Edit Profil (Nama & No. HP)")
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.Edit, contentDescription = null, tint = ProfilHeaderCyan)
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        "Edit Profil (Nama & No. HP)",
+                        fontWeight = FontWeight.SemiBold,
+                        color = ProfilDeepTealText
+                    )
+                }
             }
 
-            OutlinedButton(
+            Surface(
                 onClick = onOpenReviews,
+                shape = RoundedCornerShape(16.dp),
+                color = Color.White,
+                border = BorderStroke(1.dp, Color(0xFFDCE9EC)),
+                shadowElevation = 2.dp,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(12.dp)
+                    .height(52.dp)
             ) {
-                Icon(Icons.Default.RateReview, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Ulasan & Rating Layanan")
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.RateReview, contentDescription = null, tint = ProfilHeaderCyan)
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        "Ulasan & Rating Layanan",
+                        fontWeight = FontWeight.SemiBold,
+                        color = ProfilDeepTealText
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Button(
                 onClick = { showLogoutDialog = true },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    containerColor = Color(0xFFFFE4E6),
+                    contentColor = Color(0xFFB91C1C)
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(12.dp)
+                    .height(50.dp),
+                shape = RoundedCornerShape(14.dp)
             ) {
                 Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Keluar (Logout)")
+                Text("Keluar (Logout)", fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -277,7 +483,7 @@ private fun EditProfilDialog(
 
     AlertDialog(
         onDismissRequest = { if (!isSaving) onDismiss() },
-        title = { Text("Edit Profil") },
+        title = { Text("Edit Profil", fontWeight = FontWeight.SemiBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (errorText != null) {
@@ -289,8 +495,8 @@ private fun EditProfilDialog(
                 }
                 OutlinedTextField(
                     value = nama,
-                    onValueChange = {
-                        nama = it
+                    onValueChange = { input ->
+                        nama = input.filter { it.isLetter() || it.isWhitespace() }
                         errorText = null
                     },
                     label = { Text("Nama Lengkap") },
@@ -299,11 +505,12 @@ private fun EditProfilDialog(
                 )
                 OutlinedTextField(
                     value = noHp,
-                    onValueChange = {
-                        noHp = it
+                    onValueChange = { input ->
+                        noHp = input.filter { it.isDigit() }.take(15)
                         errorText = null
                     },
                     label = { Text("No. HP / WhatsApp") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -312,11 +519,29 @@ private fun EditProfilDialog(
         confirmButton = {
             Button(
                 enabled = !isSaving,
+                colors = ButtonDefaults.buttonColors(containerColor = ProfilHeaderCyan),
                 onClick = {
-                    if (nama.isBlank() || noHp.isBlank()) {
-                        errorText = "Nama dan nomor HP wajib diisi."
-                    } else {
-                        onSave(nama, noHp)
+                    val namaTrim = nama.trim()
+                    val noHpTrim = noHp.trim()
+                    when {
+                        namaTrim.isBlank() || noHpTrim.isBlank() -> {
+                            errorText = "Nama dan nomor HP wajib diisi."
+                        }
+                        namaTrim.length < 3 -> {
+                            errorText = "Nama minimal 3 huruf."
+                        }
+                        !namaTrim.matches(Regex("^[a-zA-Z\\s]+$")) -> {
+                            errorText = "Nama hanya boleh berisi huruf dan spasi."
+                        }
+                        noHpTrim.length !in 10..15 -> {
+                            errorText = "No. HP harus 10–15 digit angka."
+                        }
+                        !noHpTrim.matches(Regex("^[0-9]+$")) -> {
+                            errorText = "No. HP hanya boleh berisi angka."
+                        }
+                        else -> {
+                            onSave(namaTrim, noHpTrim)
+                        }
                     }
                 }
             ) {

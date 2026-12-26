@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit
 object RetrofitClient {
 
     // Jika pakai adb reverse tcp:3000 tcp:3000, ubah ke "http://127.0.0.1:3000"
-    const val SERVER_HOST = "http://10.0.2.2:3000"
+    const val SERVER_HOST = "http://192.168.10.229:3000"
     private const val BASE_URL = "$SERVER_HOST/api/v1/"
 
     @Volatile

@@ -1,9 +1,13 @@
 package com.example.washflow.ui.screens.pelanggan
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -19,14 +23,25 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.washflow.R
 import com.example.washflow.data.model.OrderDto
 import com.example.washflow.data.model.ReviewDto
 import com.example.washflow.utils.FormatUtils
 import java.util.Locale
+
+private val UlasanHeaderCyan = Color(0xFF3FA3B4)
+private val UlasanHeaderOverlayTop = Color(0xFF1F6E7D)
+private val UlasanDeepTealText = Color(0xFF1A3C44)
+private val UlasanScreenBg = Color(0xFFF6FAFB)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,7 +101,7 @@ fun UlasanScreen(
     deletingReview?.let { target ->
         AlertDialog(
             onDismissRequest = { deletingReview = null },
-            title = { Text("Hapus Ulasan") },
+            title = { Text("Hapus Ulasan", fontWeight = FontWeight.SemiBold) },
             text = { Text("Apakah Anda yakin ingin menghapus ulasan ini?") },
             confirmButton = {
                 TextButton(
@@ -112,27 +127,117 @@ fun UlasanScreen(
     }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Ulasan & Rating", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { viewModel.refreshAll() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Muat ulang ulasan")
-                    }
-                }
-            )
-        },
+        containerColor = UlasanScreenBg,
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
+                    .background(UlasanHeaderCyan)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.bg_laundry_pelanggan),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    alignment = Alignment.BottomCenter,
+                    modifier = Modifier.matchParentSize()
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    UlasanHeaderOverlayTop.copy(alpha = 0.78f),
+                                    UlasanHeaderCyan.copy(alpha = 0.55f),
+                                    UlasanHeaderOverlayTop.copy(alpha = 0.65f)
+                                )
+                            )
+                        )
+                )
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 18.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = onNavigateBack) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Kembali",
+                                    tint = Color.White
+                                )
+                            }
+                            Text(
+                                text = "Ulasan & Rating",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                        IconButton(onClick = { viewModel.refreshAll() }) {
+                            Icon(
+                                Icons.Default.Refresh,
+                                contentDescription = "Muat ulang ulasan",
+                                tint = Color.White
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    OutlinedTextField(
+                        value = uiState.searchQuery,
+                        onValueChange = { viewModel.onSearchQueryChange(it) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 8.dp),
+                        placeholder = {
+                            Text(
+                                "Cari komentar atau nama pelanggan...",
+                                color = Color.Gray,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.Search, contentDescription = null, tint = UlasanHeaderCyan)
+                        },
+                        trailingIcon = {
+                            if (uiState.searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { viewModel.onSearchQueryChange("") }) {
+                                    Icon(Icons.Default.Clear, contentDescription = "Hapus pencarian", tint = Color.Gray)
+                                }
+                            }
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = Color.White.copy(alpha = 0.96f),
+                            unfocusedContainerColor = Color.White.copy(alpha = 0.96f),
+                            focusedBorderColor = Color.Transparent,
+                            unfocusedBorderColor = Color.Transparent,
+                            cursorColor = UlasanHeaderCyan
+                        )
+                    )
+                }
+            }
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
+                containerColor = UlasanHeaderCyan,
+                contentColor = Color.White,
                 onClick = { showCreateDialog = true },
                 icon = { Icon(Icons.Default.RateReview, contentDescription = null) },
-                text = { Text("Tulis Ulasan") }
+                text = { Text("Tulis Ulasan", fontWeight = FontWeight.SemiBold) }
             )
         }
     ) { innerPadding ->
@@ -142,26 +247,28 @@ fun UlasanScreen(
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp)
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Ringkasan Rata-Rata Rating
             Surface(
-                color = MaterialTheme.colorScheme.primaryContainer,
-                shape = RoundedCornerShape(14.dp),
+                color = Color.White,
+                shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, Color(0xFFB3E4EC).copy(alpha = 0.85f)),
+                shadowElevation = 3.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(14.dp),
+                        .padding(16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
                         Text(
                             text = "Rata-Rata Rating Layanan",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            style = MaterialTheme.typography.labelMedium,
+                            color = UlasanDeepTealText.copy(alpha = 0.72f)
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
@@ -173,80 +280,89 @@ fun UlasanScreen(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = String.format(Locale.US, "%.1f / 5.0", averageRating),
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                color = UlasanDeepTealText
                             )
                         }
                     }
 
-                    Text(
-                        text = "${uiState.reviews.size} Ulasan",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
+                    Surface(
+                        color = Color(0xFFFFF4D6),
+                        shape = RoundedCornerShape(20.dp)
+                    ) {
+                        Text(
+                            text = "${uiState.reviews.size} Ulasan",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF92400E),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
                 }
             }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Pencarian Ulasan
-            OutlinedTextField(
-                value = uiState.searchQuery,
-                onValueChange = { viewModel.onSearchQueryChange(it) },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Cari komentar atau nama pelanggan...") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (uiState.searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.onSearchQueryChange("") }) {
-                            Icon(Icons.Default.Clear, contentDescription = "Hapus pencarian")
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp)
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
 
             // Filter Bintang 1-5
             val starOptions = listOf<Int?>(null, 5, 4, 3, 2, 1)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(vertical = 10.dp)
+            ) {
                 items(starOptions) { star ->
                     val label = if (star == null) "Semua" else "$star ★"
+                    val isSelected = uiState.selectedRatingFilter == star
                     FilterChip(
-                        selected = uiState.selectedRatingFilter == star,
+                        selected = isSelected,
                         onClick = { viewModel.onRatingFilterChange(star) },
-                        label = { Text(label) }
+                        label = {
+                            Text(
+                                label,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = Color.White,
+                            selectedContainerColor = Color(0xFFD9F3F7),
+                            selectedLabelColor = UlasanDeepTealText
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = isSelected,
+                            borderColor = Color(0xFFDCE9EC),
+                            selectedBorderColor = UlasanHeaderCyan
+                        )
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(10.dp))
 
             when {
                 uiState.isLoading -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+                        CircularProgressIndicator(color = UlasanHeaderCyan)
                     }
                 }
 
                 uiState.reviews.isEmpty() -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = "Belum ada ulasan yang ditampilkan.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Surface(
+                            color = Color.White,
+                            shape = RoundedCornerShape(16.dp),
+                            border = BorderStroke(1.dp, Color(0xFFE3EEF1))
+                        ) {
+                            Text(
+                                text = "Belum ada ulasan yang ditampilkan.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.Gray,
+                                modifier = Modifier.padding(20.dp)
+                            )
+                        }
                     }
                 }
 
                 else -> {
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
-                        contentPadding = PaddingValues(bottom = 84.dp)
+                        contentPadding = PaddingValues(bottom = 88.dp)
                     ) {
                         items(uiState.reviews, key = { it.idUlasan }) { review ->
                             val isOwner = review.idPelanggan == currentUserId
@@ -271,30 +387,61 @@ private fun UlasanCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    ElevatedCard(
+    val namaPelanggan = review.pelanggan?.nama ?: "Pelanggan #${review.idPelanggan}"
+    val initial = namaPelanggan.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "P"
+
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp)
+        shape = RoundedCornerShape(18.dp),
+        color = Color.White,
+        border = BorderStroke(1.dp, Color(0xFFDCE9EC)),
+        shadowElevation = 3.dp
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(14.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = review.pelanggan?.nama ?: "Pelanggan #${review.idPelanggan}",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    val paketInfo = review.pesanan?.paket?.namaPaket
-                    val kodeInfo = review.pesanan?.kodePesanan
-                    if (paketInfo != null || kodeInfo != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFFD9F3F7)),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Text(
-                            text = listOfNotNull(paketInfo, kodeInfo).joinToString(" • "),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = initial,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = UlasanHeaderOverlayTop
                         )
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column {
+                        Text(
+                            text = namaPelanggan,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = UlasanDeepTealText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        val paketInfo = review.pesanan?.paket?.namaPaket
+                        val kodeInfo = review.pesanan?.kodePesanan
+                        if (paketInfo != null || kodeInfo != null) {
+                            Text(
+                                text = listOfNotNull(paketInfo, kodeInfo).joinToString(" • "),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.Gray,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
 
@@ -303,27 +450,34 @@ private fun UlasanCard(
 
             if (!review.komentar.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(text = review.komentar, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text = review.komentar,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = UlasanDeepTealText.copy(alpha = 0.88f)
+                )
             }
 
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = FormatUtils.formatTanggal(review.createdAt),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = Color.Gray
             )
 
             if (isOwner) {
                 Spacer(modifier = Modifier.height(8.dp))
-                HorizontalDivider()
+                HorizontalDivider(color = Color(0xFFEAF2F4))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    TextButton(onClick = onEdit) {
+                    TextButton(
+                        onClick = onEdit,
+                        colors = ButtonDefaults.textButtonColors(contentColor = UlasanHeaderCyan)
+                    ) {
                         Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Edit")
+                        Text("Edit", fontWeight = FontWeight.SemiBold)
                     }
                     TextButton(onClick = onDelete) {
                         Icon(
@@ -350,7 +504,7 @@ private fun StarRatingBar(
         for (i in 1..5) {
             val filled = i <= rating
             val icon = if (filled) Icons.Default.Star else Icons.Outlined.StarBorder
-            val tint = if (filled) Color(0xFFF59E0B) else MaterialTheme.colorScheme.onSurfaceVariant
+            val tint = if (filled) Color(0xFFF59E0B) else Color(0xFFB0BEC5)
 
             if (onRatingSelected != null) {
                 IconButton(
@@ -364,7 +518,7 @@ private fun StarRatingBar(
                     imageVector = icon,
                     contentDescription = null,
                     tint = tint,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
         }
@@ -387,7 +541,7 @@ private fun TambahUlasanDialog(
 
     AlertDialog(
         onDismissRequest = { if (!isSubmitting) onDismiss() },
-        title = { Text("Tulis Ulasan Pesanan") },
+        title = { Text("Tulis Ulasan Pesanan", fontWeight = FontWeight.SemiBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (errorText != null) {
@@ -420,7 +574,7 @@ private fun TambahUlasanDialog(
                                 ExposedDropdownMenuDefaults.TrailingIcon(expanded = dropdownExpanded)
                             },
                             modifier = Modifier
-                                .menuAnchor()
+                                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
                                 .fillMaxWidth()
                         )
                         ExposedDropdownMenu(
@@ -462,6 +616,7 @@ private fun TambahUlasanDialog(
             if (eligibleOrders.isNotEmpty()) {
                 Button(
                     enabled = !isSubmitting,
+                    colors = ButtonDefaults.buttonColors(containerColor = UlasanHeaderCyan),
                     onClick = {
                         val order = selectedOrder
                         when {
@@ -496,7 +651,7 @@ private fun EditUlasanDialog(
 
     AlertDialog(
         onDismissRequest = { if (!isSubmitting) onDismiss() },
-        title = { Text("Edit Ulasan") },
+        title = { Text("Edit Ulasan", fontWeight = FontWeight.SemiBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (errorText != null) {
@@ -525,6 +680,7 @@ private fun EditUlasanDialog(
         confirmButton = {
             Button(
                 enabled = !isSubmitting,
+                colors = ButtonDefaults.buttonColors(containerColor = UlasanHeaderCyan),
                 onClick = {
                     if (komentar.isBlank()) {
                         errorText = "Komentar ulasan wajib diisi."

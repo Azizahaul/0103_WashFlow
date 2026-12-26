@@ -12,7 +12,9 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.washflow.data.local.TokenManager
 import com.example.washflow.data.local.UserSession
@@ -59,38 +61,55 @@ fun AdminMainScreen(
     var selectedTab by remember { mutableStateOf(AdminTab.PESANAN) }
     var showLogoutDialog by remember { mutableStateOf(false) }
 
+    val navItemColors = NavigationBarItemDefaults.colors(
+        selectedIconColor = AdminHeaderOverlayTop,
+        selectedTextColor = AdminHeaderOverlayTop,
+        indicatorColor = Color(0xFFD9F3F7),
+        unselectedIconColor = Color(0xFF6B8288),
+        unselectedTextColor = Color(0xFF6B8288)
+    )
+
     Scaffold(
+        containerColor = AdminScreenBg,
         bottomBar = {
-            NavigationBar {
+            NavigationBar(
+                containerColor = Color.White,
+                tonalElevation = 4.dp
+            ) {
                 NavigationBarItem(
                     selected = selectedTab == AdminTab.PESANAN,
                     onClick = { selectedTab = AdminTab.PESANAN },
                     icon = { Icon(Icons.Default.ShoppingCart, contentDescription = null) },
-                    label = { Text(AdminTab.PESANAN.label) }
+                    label = { Text(AdminTab.PESANAN.label) },
+                    colors = navItemColors
                 )
                 NavigationBarItem(
                     selected = selectedTab == AdminTab.PAKET,
                     onClick = { selectedTab = AdminTab.PAKET },
                     icon = { Icon(Icons.Default.List, contentDescription = null) },
-                    label = { Text(AdminTab.PAKET.label) }
+                    label = { Text(AdminTab.PAKET.label) },
+                    colors = navItemColors
                 )
                 NavigationBarItem(
                     selected = selectedTab == AdminTab.ULASAN,
                     onClick = { selectedTab = AdminTab.ULASAN },
                     icon = { Icon(Icons.Default.Star, contentDescription = null) },
-                    label = { Text(AdminTab.ULASAN.label) }
+                    label = { Text(AdminTab.ULASAN.label) },
+                    colors = navItemColors
                 )
                 NavigationBarItem(
                     selected = selectedTab == AdminTab.PELANGGAN,
                     onClick = { selectedTab = AdminTab.PELANGGAN },
                     icon = { Icon(Icons.Default.Person, contentDescription = null) },
-                    label = { Text(AdminTab.PELANGGAN.label) }
+                    label = { Text(AdminTab.PELANGGAN.label) },
+                    colors = navItemColors
                 )
                 NavigationBarItem(
                     selected = false,
                     onClick = { showLogoutDialog = true },
                     icon = { Icon(Icons.Default.ExitToApp, contentDescription = null) },
-                    label = { Text("Keluar") }
+                    label = { Text("Keluar") },
+                    colors = navItemColors
                 )
             }
         }

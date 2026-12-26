@@ -1,6 +1,5 @@
 package com.example.washflow.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -9,35 +8,40 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = WashFlowTeal80,
+    onPrimary = WashFlowTealDark,
+    primaryContainer = Color(0xFF1A4F60),
+    onPrimaryContainer = WashFlowTealLight,
+    secondary = WashFlowSecondary80,
+    tertiary = WashFlowMint80
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = WashFlowTeal,
     onPrimary = Color.White,
+    primaryContainer = WashFlowTealLight,
+    onPrimaryContainer = WashFlowTealDark,
+    secondary = WashFlowSecondary,
     onSecondary = Color.White,
+    secondaryContainer = WashFlowSecondaryLight,
+    onSecondaryContainer = WashFlowTealDark,
+    tertiary = WashFlowMint,
     onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    background = WashFlowBackground,
+    surface = Color.White,
+    onBackground = Color(0xFF171D1F),
+    onSurface = Color(0xFF171D1F)
 )
 
 @Composable
 fun WashflowTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    // Dimatikan agar warna tema WashFlow selalu aktif di semua versi Android
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {

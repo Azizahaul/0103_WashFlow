@@ -9,6 +9,9 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -51,6 +54,7 @@ fun PelangganMainScreen(
 ) {
     val navController = rememberNavController()
     val pesananViewModel: PesananViewModel = viewModel()
+    var berandaRefreshTrigger by remember { mutableIntStateOf(0) }
 
     val tabs = listOf(
         PelangganTabItem(PelangganRoutes.BERANDA, "Beranda", Icons.Default.Home),
@@ -71,6 +75,9 @@ fun PelangganMainScreen(
                         NavigationBarItem(
                             selected = currentRoute == tab.route,
                             onClick = {
+                                if (tab.route == PelangganRoutes.BERANDA) {
+                                    berandaRefreshTrigger++
+                                }
                                 navController.navigate(tab.route) {
                                     popUpTo(navController.graph.findStartDestination().id) {
                                         saveState = true
@@ -90,11 +97,13 @@ fun PelangganMainScreen(
         NavHost(
             navController = navController,
             startDestination = PelangganRoutes.BERANDA,
-            modifier = Modifier.padding(innerPadding)
+            // Hanya ambil padding bawah agar bagian atas menyatu penuh ke status bar
+            modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
         ) {
             composable(PelangganRoutes.BERANDA) {
                 KatalogScreen(
                     namaPelanggan = session.nama,
+                    refreshTrigger = berandaRefreshTrigger,
                     onSelectPackageToOrder = { paket ->
                         navController.navigate(PelangganRoutes.buatPesanan(paket.idPaket))
                     }

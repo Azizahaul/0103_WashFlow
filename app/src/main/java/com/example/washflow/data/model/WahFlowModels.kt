@@ -109,6 +109,7 @@ data class OrderDto(
 data class UpdateOrderStatusRequest(
     @SerializedName("status_pengerjaan") val statusPengerjaan: String
 )
+
 data class UpdateOrderNoteRequest(
     val catatan: String?
 )

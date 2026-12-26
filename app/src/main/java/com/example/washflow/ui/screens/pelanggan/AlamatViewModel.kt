@@ -64,6 +64,30 @@ class AlamatViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    private fun validateInput(
+        labelAlamat: String,
+        alamatLengkap: String,
+        patokan: String
+    ): String? {
+        val labelTrim = labelAlamat.trim()
+        val lengkapTrim = alamatLengkap.trim()
+        val patokanTrim = patokan.trim()
+
+        if (labelTrim.isBlank() || lengkapTrim.isBlank()) {
+            return "Label alamat dan alamat lengkap wajib diisi."
+        }
+        if (labelTrim.length < 3 || !labelTrim.any { it.isLetter() }) {
+            return "Label alamat minimal 3 karakter dan tidak boleh angka saja."
+        }
+        if (lengkapTrim.length < 6 || !lengkapTrim.any { it.isLetter() }) {
+            return "Alamat lengkap minimal 6 karakter dan tidak boleh angka saja."
+        }
+        if (patokanTrim.isNotEmpty() && (patokanTrim.length < 3 || !patokanTrim.any { it.isLetter() })) {
+            return "Patokan lokasi minimal 3 karakter dan tidak boleh angka saja."
+        }
+        return null
+    }
+
     fun createAddress(
         labelAlamat: String,
         alamatLengkap: String,
@@ -71,8 +95,9 @@ class AlamatViewModel(application: Application) : AndroidViewModel(application) 
         isUtama: Boolean,
         onSuccess: () -> Unit
     ) {
-        if (labelAlamat.isBlank() || alamatLengkap.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Label alamat dan alamat lengkap wajib diisi.") }
+        val validationError = validateInput(labelAlamat, alamatLengkap, patokan)
+        if (validationError != null) {
+            _uiState.update { it.copy(errorMessage = validationError) }
             return
         }
 
@@ -108,8 +133,9 @@ class AlamatViewModel(application: Application) : AndroidViewModel(application) 
         isUtama: Boolean,
         onSuccess: () -> Unit
     ) {
-        if (labelAlamat.isBlank() || alamatLengkap.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Label alamat dan alamat lengkap wajib diisi.") }
+        val validationError = validateInput(labelAlamat, alamatLengkap, patokan)
+        if (validationError != null) {
+            _uiState.update { it.copy(errorMessage = validationError) }
             return
         }
 
