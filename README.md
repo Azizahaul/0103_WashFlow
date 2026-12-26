@@ -201,4 +201,4 @@ Pada periode **Week 16 / Week 8**, pengerjaan berfokus pada penyatuan sistem des
 
 | No | Hash Commit | Pesan Commit |
 | :--- | :--- | :--- |
-| 1 | `22c158f` | `style(ui): unify WashFlow admin & customer screens with tosca theme and validations` |
+| 1 | [`22c158f`](https://github.com/Azizahaul/0103_WashFlow/commit/22c158f) | `style(ui): unify WashFlow admin & customer screens with tosca theme and validations` |
