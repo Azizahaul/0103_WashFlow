@@ -183,3 +183,22 @@ Pada periode **Week 15 / Week 7**, pengerjaan berfokus pada penyelesaian penuh *
 | 8 | [`81c5bbc`](https://github.com/Azizahaul/0103_WashFlow/commit/81c5bbc) | feat(admin): add AdminPelangganScreen with strict read-only customer view |
 | 9 | [`6459039`](https://github.com/Azizahaul/0103_WashFlow/commit/6459039) | feat(admin): add AdminMainScreen with bottom navigation and logout confirmation |
 | 10 | [`4cd2531`](https://github.com/Azizahaul/0103_WashFlow/commit/4cd2531) | feat(navigation): connect AdminMainScreen to ADMIN_HOME route |
+
+
+---
+
+## Week 16 / Week 8 (28 Desember 2026 – 3 Januari 2027)
+
+### Ringkasan Eksekutif Week 16 / Week 8
+Pada periode **Week 16 / Week 8**, pengerjaan berfokus pada penyatuan sistem desain Toska (`#3FA3B4`) di seluruh layar Admin & Pelanggan, penambahan *splash screen* & aset visual, penguatan validasi input, serta sinkronisasi *repository*:
+
+1. **Splash Screen & Aset Visual:** Penambahan `SplashScreen.kt` (animasi *ripple* & integrasi `MainActivity.kt`) serta aset `bg_laundry_pelanggan.png`, `paket_reguler.jpeg`, `paket_express.jpeg`, `paket_bedcover.jpeg`, dan `paket_dryclean.jpeg`.
+2. **Penyatuan UI Modul Pelanggan:** Penyamaan header toska melengkung, kartu putih ber-border, dan aksen warna pada `AlamatScreen.kt`, `ProfilPelangganScreen.kt`, `UlasanScreen.kt`, `KatalogScreen.kt`, dan `PelangganMainScreen.kt` / `PelangganScreen.kt`.
+3. **Validasi & Keselarasan Aturan SRS:** Validasi anti-angka-saja pada email registrasi (`RegisterScreen.kt`), form & ViewModel alamat (`AlamatScreen.kt`, `AlamatViewModel.kt`), serta catatan *exception* penghapusan alamat utama sesuai `FR-ADR-04` & `BR-04`[cite: 60, 114].
+4. **Penyelarasan Tema Admin & Repositori:** Pemusatan gaya di `AdminTheme.kt`, pembaruan layar Admin (`AdminMainScreen.kt`, `AdminPaketScreen.kt`, `AdminPelangganScreen.kt`, `AdminPesananScreen.kt`, `AdminUlasanScreen.kt`), serta *commit* ke *branch* `master`.
+
+### Daftar Riwayat Commit (Code) — Week 16 / Week 8
+
+| No | Hash Commit | Pesan Commit |
+| :--- | :--- | :--- |
+| 1 | `22c158f` | `style(ui): unify WashFlow admin & customer screens with tosca theme and validations` |
