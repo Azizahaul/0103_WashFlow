@@ -34,6 +34,7 @@ import coil.compose.AsyncImage
 import com.example.washflow.R
 import com.example.washflow.data.model.OrderDto
 import com.example.washflow.data.model.ReceiptDto
+import com.example.washflow.data.remote.RetrofitClient
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -41,7 +42,7 @@ import java.util.Locale
 @Composable
 fun AdminPesananScreen(
     viewModel: AdminPesananViewModel,
-    baseImageUrl: String = "http://10.0.2.2:3000"
+    baseImageUrl: String = RetrofitClient.SERVER_HOST
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -532,10 +533,13 @@ private fun AdminReceiptDialog(
     baseImageUrl: String,
     onDismiss: () -> Unit
 ) {
-    val fullImageUrl = receipt.buktiTransferUrl?.let { url ->
-        if (url.startsWith("http", ignoreCase = true)) url
-        else "${baseImageUrl.trimEnd('/')}/${url.trimStart('/')}"
-    }
+    val fullImageUrl = receipt.buktiTransferUrl
+        ?.replace("\\", "/")
+        ?.takeIf { it.isNotBlank() }
+        ?.let { url ->
+            if (url.startsWith("http", ignoreCase = true)) url
+            else "${baseImageUrl.trimEnd('/')}/${url.trimStart('/')}"
+        }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -571,15 +575,27 @@ private fun AdminReceiptDialog(
                 if (!fullImageUrl.isNullOrBlank()) {
                     Spacer(Modifier.height(6.dp))
                     Text("Bukti Transfer:", fontWeight = FontWeight.SemiBold)
-                    AsyncImage(
-                        model = fullImageUrl,
-                        contentDescription = "Bukti Transfer",
-                        contentScale = ContentScale.Crop,
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(200.dp)
+                            .heightIn(min = 140.dp, max = 280.dp)
                             .clip(RoundedCornerShape(12.dp))
-                    )
+                            .background(Color(0xFFF5F7F8))
+                            .border(1.dp, Color(0xFFDCE9EC), RoundedCornerShape(12.dp))
+                            .padding(8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AsyncImage(
+                            model = fullImageUrl,
+                            contentDescription = "Bukti Transfer",
+                            contentScale = ContentScale.Fit,
+                            alignment = Alignment.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 264.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                        )
+                    }
                 }
             }
         },

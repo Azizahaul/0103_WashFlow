@@ -10,8 +10,9 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
-    // Jika pakai adb reverse tcp:3000 tcp:3000, ubah ke "http://127.0.0.1:3000"
-    const val SERVER_HOST = "http://192.168.10.229:3000"
+    // Emulator dengan adb reverse tcp:3000 tcp:3000 -> "http://127.0.0.1:3000"
+    // Jika nanti pakai HP fisik, ganti ke IP Wi-Fi laptop (mis. "http://192.168.x.x:3000")
+    const val SERVER_HOST = "http://127.0.0.1:3000"
     private const val BASE_URL = "$SERVER_HOST/api/v1/"
 
     @Volatile
@@ -48,7 +49,8 @@ object RetrofitClient {
 
     fun buildFullImageUrl(relativePath: String?): String? {
         if (relativePath.isNullOrBlank()) return null
-        return if (relativePath.startsWith("http")) relativePath
-        else "$SERVER_HOST/${relativePath.trimStart('/')}"
+        val cleanPath = relativePath.replace("\\", "/")
+        return if (cleanPath.startsWith("http")) cleanPath
+        else "$SERVER_HOST/${cleanPath.trimStart('/')}"
     }
 }

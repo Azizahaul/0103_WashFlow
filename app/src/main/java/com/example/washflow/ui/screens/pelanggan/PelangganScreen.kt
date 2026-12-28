@@ -631,9 +631,7 @@ private fun StrukOnlineDialog(
     receipt: ReceiptDto,
     onDismiss: () -> Unit
 ) {
-    val fullBuktiUrl = receipt.buktiTransferUrl?.let { url ->
-        if (url.startsWith("http")) url else "${RetrofitClient.SERVER_HOST}$url"
-    }
+    val fullBuktiUrl = RetrofitClient.buildFullImageUrl(receipt.buktiTransferUrl)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -696,15 +694,27 @@ private fun StrukOnlineDialog(
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold
                     )
-                    AsyncImage(
-                        model = fullBuktiUrl,
-                        contentDescription = "Bukti transfer",
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(180.dp)
-                            .clip(RoundedCornerShape(10.dp)),
-                        contentScale = ContentScale.Crop
-                    )
+                            .heightIn(min = 140.dp, max = 280.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xFFF5F7F8))
+                            .border(1.dp, Color(0xFFDCE9EC), RoundedCornerShape(12.dp))
+                            .padding(8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AsyncImage(
+                            model = fullBuktiUrl,
+                            contentDescription = "Bukti transfer",
+                            contentScale = ContentScale.Fit,
+                            alignment = Alignment.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 264.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                        )
+                    }
                 }
             }
         },
