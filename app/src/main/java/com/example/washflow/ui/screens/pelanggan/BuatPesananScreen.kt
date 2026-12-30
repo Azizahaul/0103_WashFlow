@@ -29,6 +29,7 @@ import coil.compose.AsyncImage
 import com.example.washflow.data.model.AddressDto
 import com.example.washflow.data.model.PackageDto
 import com.example.washflow.utils.FormatUtils
+import com.example.washflow.utils.InputValidator
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,6 +92,7 @@ fun BuatPesananScreen(
     val beratValue = beratText.replace(",", ".").toDoubleOrNull() ?: 0.0
     val estimasiTotal = (selectedPackage?.harga ?: 0.0) * beratValue
 
+    val catatanError = InputValidator.validateCatatan(catatan)
     Scaffold(
         topBar = {
             TopAppBar(
@@ -280,15 +282,23 @@ fun BuatPesananScreen(
             // 4. Catatan Opsional
             OutlinedTextField(
                 value = catatan,
-                onValueChange = { catatan = it },
+                onValueChange = {
+                    if (it.length <= 200) {
+                        catatan = it
+                        validationError = null
+                    }
+                },
                 label = { Text("Catatan Khusus (opsional)") },
                 placeholder = { Text("Contoh: Pisahkan baju putih, jangan pakai pemutih") },
+                isError = catatanError != null,
+                supportingText = {
+                    catatanError?.let { Text(it) }
+                },
                 minLines = 2,
                 maxLines = 4,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
             )
-
             // 5. Unggah Bukti Transfer (Maks 50 MB, Konversi Otomatis JPG/PNG)
             Text(
                 text = "Bukti Pembayaran / Transfer (Maks. 50 MB)",
@@ -365,13 +375,14 @@ fun BuatPesananScreen(
                         paket == null -> validationError = "Silakan pilih paket layanan terlebih dahulu."
                         alamat == null -> validationError = "Silakan pilih atau tambahkan alamat jemput-antar."
                         beratValue <= 0.0 -> validationError = "Berat atau jumlah harus lebih dari 0."
+                        catatanError != null -> validationError = catatanError
                         bukti == null -> validationError = "Bukti transfer wajib diunggah."
                         else -> {
                             viewModel.createOrder(
                                 idPaket = paket.idPaket,
                                 idAlamat = alamat.idAlamat,
                                 beratJumlah = beratValue,
-                                catatan = catatan,
+                                catatan = catatan.trim(),
                                 buktiTransferUri = bukti,
                                 preferPng = preferPng,
                                 onSuccess = onOrderCreated
@@ -379,7 +390,7 @@ fun BuatPesananScreen(
                         }
                     }
                 },
-                enabled = !uiState.isSubmitting && uiState.addresses.isNotEmpty(),
+                enabled = !uiState.isSubmitting && uiState.addresses.isNotEmpty() && catatanError == null,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),

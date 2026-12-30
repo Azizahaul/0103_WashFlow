@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.washflow.R
 import com.example.washflow.data.model.AddressDto
+import com.example.washflow.utils.InputValidator
 
 private val PelangganHeaderCyan = Color(0xFF3FA3B4)
 private val PelangganHeaderOverlayTop = Color(0xFF1F6E7D)
@@ -43,21 +44,14 @@ private fun validateAddressFields(
     patokan: String
 ): String? {
     val labelTrim = label.trim()
-    val lengkapTrim = lengkap.trim()
-    val patokanTrim = patokan.trim()
-
-    if (labelTrim.isEmpty() || lengkapTrim.isEmpty()) {
-        return "Label alamat dan alamat lengkap wajib diisi."
+    if (labelTrim.isEmpty()) {
+        return "Label alamat wajib diisi."
     }
     if (labelTrim.length < 3 || !labelTrim.any { it.isLetter() }) {
         return "Label alamat minimal 3 karakter dan tidak boleh angka saja."
     }
-    if (lengkapTrim.length < 6 || !lengkapTrim.any { it.isLetter() }) {
-        return "Alamat lengkap minimal 6 karakter dan tidak boleh angka saja."
-    }
-    if (patokanTrim.isNotEmpty() && (patokanTrim.length < 3 || !patokanTrim.any { it.isLetter() })) {
-        return "Patokan lokasi minimal 3 karakter dan tidak boleh angka saja."
-    }
+    InputValidator.validateAlamatLengkap(lengkap)?.let { return it }
+    InputValidator.validatePatokan(patokan)?.let { return it }
     return null
 }
 
@@ -462,6 +456,10 @@ private fun AlamatFormDialog(
     var isUtama by remember(initialAddress) { mutableStateOf(initialAddress?.isUtama ?: false) }
     var validationError by remember { mutableStateOf<String?>(null) }
 
+    val lengkapError = InputValidator.validateAlamatLengkap(lengkap)
+    val patokanError = InputValidator.validatePatokan(patokan)
+    val showLengkapError = lengkap.isNotEmpty() && lengkapError != null
+
     AlertDialog(
         onDismissRequest = { if (!isSubmitting) onDismiss() },
         title = {
@@ -483,8 +481,10 @@ private fun AlamatFormDialog(
                 OutlinedTextField(
                     value = label,
                     onValueChange = {
-                        label = it
-                        validationError = null
+                        if (it.length <= 50) {
+                            label = it
+                            validationError = null
+                        }
                     },
                     label = { Text("Label Alamat (contoh: Rumah, Kos)") },
                     singleLine = true,
@@ -494,10 +494,16 @@ private fun AlamatFormDialog(
                 OutlinedTextField(
                     value = lengkap,
                     onValueChange = {
-                        lengkap = it
-                        validationError = null
+                        if (it.length <= 250) {
+                            lengkap = it
+                            validationError = null
+                        }
                     },
                     label = { Text("Alamat Lengkap") },
+                    isError = showLengkapError,
+                    supportingText = {
+                        if (showLengkapError) Text(lengkapError!!)
+                    },
                     minLines = 2,
                     maxLines = 4,
                     modifier = Modifier.fillMaxWidth()
@@ -506,10 +512,16 @@ private fun AlamatFormDialog(
                 OutlinedTextField(
                     value = patokan,
                     onValueChange = {
-                        patokan = it
-                        validationError = null
+                        if (it.length <= 150) {
+                            patokan = it
+                            validationError = null
+                        }
                     },
                     label = { Text("Patokan Lokasi (opsional)") },
+                    isError = patokanError != null,
+                    supportingText = {
+                        patokanError?.let { Text(it) }
+                    },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -532,7 +544,7 @@ private fun AlamatFormDialog(
         },
         confirmButton = {
             Button(
-                enabled = !isSubmitting,
+                enabled = !isSubmitting && !showLengkapError && patokanError == null,
                 colors = ButtonDefaults.buttonColors(containerColor = PelangganHeaderCyan),
                 onClick = {
                     val errorMsg = validateAddressFields(label, lengkap, patokan)

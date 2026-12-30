@@ -37,6 +37,7 @@ import com.example.washflow.data.model.OrderDto
 import com.example.washflow.data.model.ReviewDto
 import com.example.washflow.utils.FormatUtils
 import java.util.Locale
+import com.example.washflow.utils.InputValidator
 
 private val UlasanHeaderCyan = Color(0xFF3FA3B4)
 private val UlasanHeaderOverlayTop = Color(0xFF1F6E7D)
@@ -539,6 +540,9 @@ private fun TambahUlasanDialog(
     var komentar by remember { mutableStateOf("") }
     var errorText by remember { mutableStateOf<String?>(null) }
 
+    val komentarError = InputValidator.validateKomentarUlasan(komentar)
+    val showKomentarError = komentar.isNotEmpty() && komentarError != null
+
     AlertDialog(
         onDismissRequest = { if (!isSubmitting) onDismiss() },
         title = { Text("Tulis Ulasan Pesanan", fontWeight = FontWeight.SemiBold) },
@@ -601,10 +605,16 @@ private fun TambahUlasanDialog(
                     OutlinedTextField(
                         value = komentar,
                         onValueChange = {
-                            komentar = it
-                            errorText = null
+                            if (it.length <= 300) {
+                                komentar = it
+                                errorText = null
+                            }
                         },
                         label = { Text("Komentar Ulasan") },
+                        isError = showKomentarError,
+                        supportingText = {
+                            if (showKomentarError) Text(komentarError!!)
+                        },
                         minLines = 3,
                         maxLines = 5,
                         modifier = Modifier.fillMaxWidth()
@@ -615,14 +625,14 @@ private fun TambahUlasanDialog(
         confirmButton = {
             if (eligibleOrders.isNotEmpty()) {
                 Button(
-                    enabled = !isSubmitting,
+                    enabled = !isSubmitting && !showKomentarError,
                     colors = ButtonDefaults.buttonColors(containerColor = UlasanHeaderCyan),
                     onClick = {
                         val order = selectedOrder
                         when {
                             order == null -> errorText = "Silakan pilih pesanan terlebih dahulu."
-                            komentar.isBlank() -> errorText = "Komentar ulasan wajib diisi."
-                            else -> onSubmit(order.idPesanan, rating, komentar)
+                            komentarError != null -> errorText = komentarError
+                            else -> onSubmit(order.idPesanan, rating, komentar.trim())
                         }
                     }
                 ) {
@@ -649,6 +659,9 @@ private fun EditUlasanDialog(
     var komentar by remember(review) { mutableStateOf(review.komentar ?: "") }
     var errorText by remember { mutableStateOf<String?>(null) }
 
+    val komentarError = InputValidator.validateKomentarUlasan(komentar)
+    val showKomentarError = komentar.isNotEmpty() && komentarError != null
+
     AlertDialog(
         onDismissRequest = { if (!isSubmitting) onDismiss() },
         title = { Text("Edit Ulasan", fontWeight = FontWeight.SemiBold) },
@@ -667,10 +680,16 @@ private fun EditUlasanDialog(
                 OutlinedTextField(
                     value = komentar,
                     onValueChange = {
-                        komentar = it
-                        errorText = null
+                        if (it.length <= 300) {
+                            komentar = it
+                            errorText = null
+                        }
                     },
                     label = { Text("Komentar Ulasan") },
+                    isError = showKomentarError,
+                    supportingText = {
+                        if (showKomentarError) Text(komentarError!!)
+                    },
                     minLines = 3,
                     maxLines = 5,
                     modifier = Modifier.fillMaxWidth()
@@ -679,13 +698,13 @@ private fun EditUlasanDialog(
         },
         confirmButton = {
             Button(
-                enabled = !isSubmitting,
+                enabled = !isSubmitting && !showKomentarError,
                 colors = ButtonDefaults.buttonColors(containerColor = UlasanHeaderCyan),
                 onClick = {
-                    if (komentar.isBlank()) {
-                        errorText = "Komentar ulasan wajib diisi."
+                    if (komentarError != null) {
+                        errorText = komentarError
                     } else {
-                        onSave(rating, komentar)
+                        onSave(rating, komentar.trim())
                     }
                 }
             ) {

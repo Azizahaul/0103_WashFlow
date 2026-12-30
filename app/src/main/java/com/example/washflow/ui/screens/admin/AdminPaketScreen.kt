@@ -35,7 +35,7 @@ import com.example.washflow.R
 import com.example.washflow.data.model.PackageDto
 import java.text.NumberFormat
 import java.util.Locale
-
+import com.example.washflow.utils.InputValidator
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminPaketScreen(
@@ -460,6 +460,8 @@ private fun PackageFormDialog(
     var deskripsi by remember(initialPackage) { mutableStateOf(initialPackage?.deskripsi ?: "") }
     var validationError by remember { mutableStateOf<String?>(null) }
 
+    val deskripsiError = InputValidator.validateDeskripsiPaket(deskripsi)
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -518,8 +520,17 @@ private fun PackageFormDialog(
                 )
                 OutlinedTextField(
                     value = deskripsi,
-                    onValueChange = { deskripsi = it },
+                    onValueChange = {
+                        if (it.length <= 300) {
+                            deskripsi = it
+                            validationError = null
+                        }
+                    },
                     label = { Text("Deskripsi (Opsional)") },
+                    isError = deskripsiError != null,
+                    supportingText = {
+                        deskripsiError?.let { Text(it) }
+                    },
                     minLines = 2,
                     maxLines = 4,
                     modifier = Modifier.fillMaxWidth()
@@ -535,7 +546,7 @@ private fun PackageFormDialog(
         },
         confirmButton = {
             Button(
-                enabled = !isSubmitting,
+                enabled = !isSubmitting && deskripsiError == null,
                 onClick = {
                     val namaTrim = namaPaket.trim()
                     val satuanTrim = satuan.trim()
@@ -549,6 +560,7 @@ private fun PackageFormDialog(
                         parsedHarga == null || parsedHarga < 1000 -> validationError = "Harga minimal Rp 1.000."
                         satuanTrim.length < 2 || !satuanTrim.matches(Regex("^[a-zA-Z\\s]+$")) -> validationError = "Satuan minimal 2 huruf (contoh: kg, pcs)."
                         !estimasiTrim.matches(Regex("^[1-9][0-9]*\\s+[a-zA-Z]+$")) -> validationError = "Estimasi waktu harus diawali angka positif dan satuan (contoh: 2 Hari, 6 Jam)."
+                        deskripsiError != null -> validationError = deskripsiError
                         else -> onSubmit(namaTrim, deskripsiTrim, parsedHarga, satuanTrim, estimasiTrim)
                     }
                 },

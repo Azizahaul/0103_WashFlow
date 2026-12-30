@@ -40,6 +40,7 @@ import com.example.washflow.data.model.ReceiptDto
 import com.example.washflow.data.remote.RetrofitClient
 import com.example.washflow.utils.FormatUtils
 import kotlin.math.abs
+import com.example.washflow.utils.InputValidator
 
 private val OrderHeaderCyan = Color(0xFF3FA3B4)
 private val OrderHeaderOverlayTop = Color(0xFF1F6E7D)
@@ -145,6 +146,8 @@ fun PesananScreen(
     // Dialog Edit Catatan (FR-ORD-03 — khusus Menunggu Konfirmasi)
     editingNoteOrder?.let { order ->
         var noteText by remember(order) { mutableStateOf(order.catatan ?: "") }
+        val noteError = InputValidator.validateCatatan(noteText)
+
         AlertDialog(
             onDismissRequest = { if (!uiState.isSubmitting) editingNoteOrder = null },
             title = { Text("Ubah Catatan Pesanan") },
@@ -157,8 +160,12 @@ fun PesananScreen(
                     )
                     OutlinedTextField(
                         value = noteText,
-                        onValueChange = { noteText = it },
+                        onValueChange = { if (it.length <= 200) noteText = it },
                         label = { Text("Catatan") },
+                        isError = noteError != null,
+                        supportingText = {
+                            noteError?.let { Text(it) }
+                        },
                         minLines = 2,
                         maxLines = 4,
                         modifier = Modifier.fillMaxWidth()
@@ -167,9 +174,9 @@ fun PesananScreen(
             },
             confirmButton = {
                 Button(
-                    enabled = !uiState.isSubmitting,
+                    enabled = !uiState.isSubmitting && noteError == null,
                     onClick = {
-                        viewModel.updateOrderNote(order.idPesanan, noteText) {
+                        viewModel.updateOrderNote(order.idPesanan, noteText.trim()) {
                             editingNoteOrder = null
                         }
                     },
@@ -185,7 +192,6 @@ fun PesananScreen(
             }
         )
     }
-
     // Dialog Konfirmasi Batalkan Pesanan (FR-ORD-05)
     cancellingOrder?.let { order ->
         AlertDialog(
